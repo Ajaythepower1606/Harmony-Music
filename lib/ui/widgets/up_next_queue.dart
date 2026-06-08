@@ -31,7 +31,7 @@ class UpNextQueue extends StatelessWidget {
             if (playerController.isShuffleModeEnabled.isTrue) {
               ScaffoldMessenger.of(Get.context!).showSnackBar(snackbar(
                   Get.context!, "queuerearrangingDeniedMsg".tr,
-                  size: SanckBarSize.BIG));
+                  size: SnackBarSize.BIG));
               return;
             }
             playerController.onReorder(oldIndex, newIndex);
@@ -101,7 +101,7 @@ class UpNextQueue extends StatelessWidget {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                       snackbar(context,
                                           "songRemovedfromQueueCurrSong".tr,
-                                          size: SanckBarSize.BIG));
+                                          size: SnackBarSize.BIG));
                                 } else {
                                   playerController.removeFromQueue(
                                       playerController.currentQueue[index]);

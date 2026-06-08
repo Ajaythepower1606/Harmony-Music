@@ -133,7 +133,7 @@ class CreateNRenamePlaylistPopup extends StatelessWidget {
                                 Navigator.of(context).pop();
                                 ScaffoldMessenger.of(context).showSnackBar(
                                     snackbar(context, "playlistRenameAlert".tr,
-                                        size: SanckBarSize.MEDIUM));
+                                        size: SnackBarSize.MEDIUM));
                               }
                             });
                           } else {
@@ -151,11 +151,11 @@ class CreateNRenamePlaylistPopup extends StatelessWidget {
                                             ? "playlistCreatednsongAddedAlert"
                                                 .tr
                                             : "playlistCreatedAlert".tr,
-                                        size: SanckBarSize.MEDIUM));
+                                        size: SnackBarSize.MEDIUM));
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                     snackbar(context, "errorOccuredAlert".tr,
-                                        size: SanckBarSize.MEDIUM));
+                                        size: SnackBarSize.MEDIUM));
                               }
                               Navigator.of(context).pop();
                             });

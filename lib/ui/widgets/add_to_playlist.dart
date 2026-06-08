@@ -121,12 +121,12 @@ class AddToPlaylist extends StatelessWidget {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                       snackbar(context,
                                           "songAddedToPlaylistAlert".tr,
-                                          size: SanckBarSize.MEDIUM));
+                                          size: SnackBarSize.MEDIUM));
                                   Navigator.of(context).pop();
                                 } else {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                       snackbar(context, "songAlreadyExists".tr,
-                                          size: SanckBarSize.MEDIUM));
+                                          size: SnackBarSize.MEDIUM));
                                   Navigator.of(context).pop();
                                 }
                               });

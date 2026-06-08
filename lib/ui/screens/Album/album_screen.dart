@@ -217,7 +217,7 @@ class AlbumScreen extends StatelessWidget {
                                                                       .tr
                                                               : "operationFailed"
                                                                   .tr,
-                                                          size: SanckBarSize
+                                                          size: SnackBarSize
                                                               .MEDIUM));
                                                 });
                                               },
@@ -268,7 +268,7 @@ class AlbumScreen extends StatelessWidget {
                                                             context,
                                                             "songEnqueueAlert"
                                                                 .tr,
-                                                            size: SanckBarSize
+                                                            size: SnackBarSize
                                                                 .MEDIUM));
                                                   }
                                                 });

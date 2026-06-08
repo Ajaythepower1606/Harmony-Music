@@ -309,7 +309,7 @@ class SettingsScreen extends StatelessWidget {
                                   ScaffoldMessenger.of(Get.context!)
                                       .showSnackBar(snackbar(Get.context!,
                                           "blacklistPlstResetAlert".tr,
-                                          size: SanckBarSize.MEDIUM));
+                                          size: SnackBarSize.MEDIUM));
                                 }),
                           )
                         : const SizedBox.shrink()),
@@ -325,7 +325,7 @@ class SettingsScreen extends StatelessWidget {
                         settingsController.clearImagesCache().then((value) =>
                             ScaffoldMessenger.of(Get.context!).showSnackBar(
                                 snackbar(Get.context!, "clearImgCacheAlert".tr,
-                                    size: SanckBarSize.BIG)));
+                                    size: SnackBarSize.BIG)));
                       },
                     ),
                   ]),
@@ -648,7 +648,7 @@ class SettingsScreen extends StatelessWidget {
                             .then((_) {
                           ScaffoldMessenger.of(Get.context!).showSnackBar(
                               snackbar(Get.context!, "resetToDefaultMsg".tr,
-                                  size: SanckBarSize.BIG,
+                                  size: SnackBarSize.BIG,
                                   duration: const Duration(seconds: 2)));
                         });
                       },
@@ -683,7 +683,7 @@ class SettingsScreen extends StatelessWidget {
                           "Harmony Music",
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
-                        Text(settingsController.currentVersion,
+                        Text(settingsController.currentVersion.value ?? 'V1.12.2',
                             style: Theme.of(context).textTheme.titleMedium)
                       ],
                     ),

@@ -267,7 +267,7 @@ class HomeScreenController extends GetxController {
     showVersionDialog.value =
         Hive.box("AppPrefs").get("newVersionVisibility") ?? true;
     if (showVersionDialog.isTrue) {
-      newVersionCheck(Get.find<SettingsScreenController>().currentVersion)
+      newVersionCheck(Get.find<SettingsScreenController>().currentVersion.value ?? 'V1.12.2')
           .then((value) {
         if (value) {
           showDialog(

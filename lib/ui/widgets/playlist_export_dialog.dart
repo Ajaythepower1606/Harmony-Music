@@ -137,7 +137,7 @@ class PlaylistExportDialog extends StatelessWidget {
           snackbar(
             parentContext,
             "linkCopied".tr,
-            size: SanckBarSize.MEDIUM,
+            size: SnackBarSize.MEDIUM,
           ),
         );
       }

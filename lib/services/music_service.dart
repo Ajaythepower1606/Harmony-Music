@@ -7,6 +7,7 @@ import 'package:get/get.dart' as getx;
 import 'package:hive/hive.dart';
 
 import '/models/album.dart';
+import '/services/piped_service.dart';
 import '/services/utils.dart';
 import '../utils/helper.dart';
 import 'constant.dart';
@@ -38,6 +39,11 @@ class MusicServices extends getx.GetxService {
       'user': {}
     }
   };
+
+  /// Deep-copies [_context] so nested mutations don't corrupt the original.
+  Map<String, dynamic> _deepCopyContext() {
+    return json.decode(json.encode(_context));
+  }
 
   @override
   void onInit() {
@@ -72,7 +78,7 @@ class MusicServices extends getx.GetxService {
       }
     }
 
-    final visitorId = await genrateVisitorId();
+    final visitorId = await generateVisitorId();
     if (visitorId != null) {
       _headers['X-Goog-Visitor-Id'] = visitorId;
       printINFO("New Visitor id generated ($visitorId)");
@@ -91,7 +97,7 @@ class MusicServices extends getx.GetxService {
     _context['context']['client']['hl'] = code;
   }
 
-  Future<String?> genrateVisitorId() async {
+  Future<String?> generateVisitorId() async {
     try {
       final response =
           await dio.get(domain, options: Options(headers: _headers));
@@ -109,7 +115,9 @@ class MusicServices extends getx.GetxService {
   }
 
   Future<Response> _sendRequest(String action, Map<dynamic, dynamic> data,
-      {additionalParams = ""}) async {
+      {additionalParams = "", int retryCount = 0}) async {
+    // Maximum 3 retries with exponential backoff
+    const maxRetries = 3;
     //print("$baseUrl$action$fixedParms$additionalParams          data:$data");
     try {
       final response =
@@ -121,18 +129,35 @@ class MusicServices extends getx.GetxService {
 
       if (response.statusCode == 200) {
         return response;
+      } else if (retryCount < maxRetries &&
+          [429, 502, 503].contains(response.statusCode)) {
+        // Exponential backoff: 1s, 2s, 4s
+        final delay = Duration(seconds: 1 << retryCount);
+        printINFO(
+            "Retry $retryCount after ${response.statusCode} — waiting ${delay.inSeconds}s");
+        await Future.delayed(delay);
+        return _sendRequest(action, data,
+            additionalParams: additionalParams, retryCount: retryCount + 1);
       } else {
-        return _sendRequest(action, data, additionalParams: additionalParams);
+        throw NetworkError();
       }
     } on DioException catch (e) {
       printINFO("Error $e");
+      if (retryCount < maxRetries) {
+        final delay = Duration(seconds: 1 << retryCount);
+        printINFO(
+            "DioException retry $retryCount — waiting ${delay.inSeconds}s");
+        await Future.delayed(delay);
+        return _sendRequest(action, data,
+            additionalParams: additionalParams, retryCount: retryCount + 1);
+      }
       throw NetworkError();
     }
   }
 
   // Future<List<Map<String, dynamic>>>
   Future<dynamic> getHome({int limit = 4}) async {
-    final data = Map.from(_context);
+    final data = _deepCopyContext();
     data["browseId"] = "FEmusic_home";
     final response = await _sendRequest("browse", data);
     final results = nav(response.data, single_column_tab + section_list);
@@ -159,10 +184,10 @@ class MusicServices extends getx.GetxService {
     return home;
   }
 
-  Future<List<Map<String, dynamic>>> getCharts(String catogory,
+  Future<List<Map<String, dynamic>>> getCharts(String category,
       {String? countryCode}) async {
     final List<Map<String, dynamic>> charts = [];
-    final data = Map.from(_context);
+    final data = _deepCopyContext();
 
     data['browseId'] = 'FEmusic_charts';
     data['context']['client']["hl"] = 'en';
@@ -184,7 +209,7 @@ class MusicServices extends getx.GetxService {
           "Video charts") {
         for (dynamic item in result['musicCarouselShelfRenderer']['contents']) {
           final chartItem =
-              await getChartItems(parseChartsItemBrowseId(item), catogory);
+              await getChartItems(parseChartsItemBrowseId(item), category);
           charts.add(chartItem);
         }
       } else {
@@ -196,8 +221,8 @@ class MusicServices extends getx.GetxService {
   }
 
   Future<Map<String, dynamic>> getChartItems(
-      Map<String, dynamic> item, String catogory) async {
-    final catString = catogory == "TMV" ? "Top Music Videos" : "Trending";
+      Map<String, dynamic> item, String category) async {
+    final catString = category == "TMV" ? "Top Music Videos" : "Trending";
     if ((item['title'])!.contains(catString)) {
       final songs = (await getPlaylistOrAlbumSongs(
           playlistId: item['browseId']))['tracks'];
@@ -218,7 +243,7 @@ class MusicServices extends getx.GetxService {
     if (videoId.isNotEmpty && videoId.substring(0, 4) == "MPED") {
       videoId = videoId.substring(4);
     }
-    final data = Map.from(_context);
+    final data = _deepCopyContext();
     data['enablePersistentPlaylistPanel'] = true;
     data['isAudioOnly'] = true;
     data['tunerSettingValue'] = 'AUTOMIX_SETTING_NORMAL';
@@ -328,7 +353,7 @@ class MusicServices extends getx.GetxService {
 
   dynamic getContentRelatedToSong(String videoId, String hlCode) async {
     final params = await getWatchPlaylist(videoId: videoId, onlyRelated: true);
-    final data = Map.from(_context);
+    final data = _deepCopyContext();
     data['browseId'] = params['related'];
     data['context']['client']['hl'] = hlCode;
     final response = (await _sendRequest('browse', data)).data;
@@ -338,7 +363,7 @@ class MusicServices extends getx.GetxService {
   }
 
   dynamic getLyrics(String browseId) async {
-    final data = Map.from(_context);
+    final data = _deepCopyContext();
     data['browseId'] = browseId;
     final response = (await _sendRequest('browse', data)).data;
     return nav(
@@ -359,7 +384,7 @@ class MusicServices extends getx.GetxService {
     if (albumId != null && albumId.contains("OLAK5uy")) {
       browseId = await getAlbumBrowseId(browseId);
     }
-    final data = Map.from(_context);
+    final data = _deepCopyContext();
     data['browseId'] = browseId;
     final Map<String, dynamic> response =
         (await _sendRequest('browse', data)).data;
@@ -399,7 +424,7 @@ class MusicServices extends getx.GetxService {
       final Map<String, dynamic> playlist = {'id': results['playlistId']};
 
       playlist['title'] = nav(header, title_text);
-      playlist['thumbnails'] = nav(header, thumnail_cropped) ??
+      playlist['thumbnails'] = nav(header, thumbnail_cropped) ??
           nav(header, [
             "thumbnail",
             "musicThumbnailRenderer",
@@ -497,8 +522,7 @@ class MusicServices extends getx.GetxService {
     );
     if (results != null) {
       List contents = [];
-      if (results.runtimeType.toString().contains("Iterable") ||
-          results.runtimeType.toString().contains("List")) {
+      if (results is Iterable) {
         for (dynamic result in results) {
           contents.add(parseAlbum(result['musicTwoRowItemRenderer']));
         }
@@ -514,7 +538,7 @@ class MusicServices extends getx.GetxService {
   }
 
   Future<List<String>> getSearchSuggestion(String queryStr) async {
-    final data = Map.from(_context);
+    final data = _deepCopyContext();
     data['input'] = queryStr;
     final res = nav(
             (await _sendRequest("music/get_search_suggestions", data)).data,
@@ -535,7 +559,7 @@ class MusicServices extends getx.GetxService {
 
   ///Specially created for deep-links
   Future<List> getSongWithId(String songId) async {
-    final data = Map.of(_context);
+    final data = _deepCopyContext();
     data['videoId'] = songId;
     final response = (await _sendRequest("player", data)).data;
     final category =
@@ -554,7 +578,20 @@ class MusicServices extends getx.GetxService {
       int limit = 30,
       bool ignoreSpelling = false,
       String? filterParams}) async {
-    final data = Map.of(_context);
+    // Try Piped API first, fallback to YT Music scraping
+    try {
+      final pipedService = getx.Get.find<PipedServices>();
+      final pipedResults = await pipedService.search(query, limit: limit);
+      if (pipedResults.values.any((list) => (list as List).isNotEmpty)) {
+        return _pipedToSearchResults(pipedResults, filter);
+      }
+    } catch (_) {
+      // Piped failed, fallback to YT Music
+      printINFO("Piped search failed, falling back to YT Music API");
+    }
+
+    // --- Original YT Music search (fallback) ---
+    final data = _deepCopyContext();
     data['context']['client']["hl"] = 'en';
     data['query'] = query;
 
@@ -609,19 +646,6 @@ class MusicServices extends getx.GetxService {
       results = response['contents'];
     }
 
-    // Search Chips
-    /*
-    {
-      "searchEndpoint": {
-        "Songs": "Eg-KAQwIARAAGAMQCRAFEAAYASgB",
-        "Videos": "Eg-KAQwIARAAGAMQCRAFEAAYASgB",
-        "Albums": "Eg-KAQwIARAAGAMQCRAFEAAYASgB",
-        "Artists": "Eg-KAQwIARAAGAMQCRAFEAAYASgB",
-        "Playlists": "Eg-KAQwIARAAGAMQCRAFEAAYASgB",
-        "Community playlists": "Eg-KAQwIARAAGAMQCRAFEAAYASgB",
-        "Featured playlists": "Eg-KAQwIARAAGAMQCRAFEAAYASgB"
-      }
-     */
     if (filter == null) {
       final searchChips = nav(results,
           ['sectionListRenderer', 'header', "chipCloudRenderer", "chips"]);
@@ -636,8 +660,6 @@ class MusicServices extends getx.GetxService {
         }
       }
 
-      // now Featured playlists and community playlists are not coming in top results
-      // so adding them in tab if not present
       if ((searchResults['searchEndpoint'])
               .containsKey("Community playlists") &&
           !searchResults.containsKey("Community playlists")) {
@@ -649,8 +671,6 @@ class MusicServices extends getx.GetxService {
         searchResults["Featured playlists"] = [];
       }
     }
-
-    /// End Search Chips
 
     results = nav(results, ['sectionListRenderer', 'contents']);
 
@@ -665,13 +685,13 @@ class MusicServices extends getx.GetxService {
       if (res['musicShelfRenderer'] != null) {
         dynamic itemResults = res['musicShelfRenderer']['contents'];
         String? typeFilter = filter;
-        category = "mixed"; // Just a default value
+        category = "mixed";
         final mixedItems = parseSearchResults(itemResults,
             ['artist', 'playlist', 'song', 'video', 'station'], type, category);
         if (filter == null) {
           for (var item in mixedItems) {
-            final itemType = item.runtimeType == MediaItem
-                ? (item.artist.split(",")[0]) + "s"
+            final itemType = item is MediaItem
+                ? (item.artist?.split(",").first ?? "") + "s"
                 : "${item.runtimeType}s";
             if (searchResults.containsKey(itemType) &&
                 (searchResults[itemType]).length < 3) {
@@ -728,6 +748,54 @@ class MusicServices extends getx.GetxService {
     return searchResults;
   }
 
+  /// Converts Piped API search results to the app's expected format
+  Map<String, dynamic> _pipedToSearchResults(
+      Map<String, dynamic> pipedResults, String? filter) {
+    final Map<String, dynamic> results = {};
+
+    // Map Piped categories to app category names
+    final categoryMap = {
+      'songs': 'Songs',
+      'videos': 'Videos',
+      'albums': 'Albums',
+      'artists': 'Artists',
+      'playlists': 'Featured playlists',
+    };
+
+    if (filter != null) {
+      // Single-filter mode
+      final appCategory = categoryMap.entries
+          .firstWhere((e) => filter.toLowerCase().contains(e.key),
+              orElse: () => const MapEntry('', ''))
+          .value;
+      if (appCategory.isNotEmpty && pipedResults.containsKey(filter)) {
+        results[appCategory] = pipedResults[filter];
+      } else if (pipedResults.containsKey(filter)) {
+        results[filter] = pipedResults[filter];
+      }
+      // Add dummy searchEndpoint to prevent null errors
+      results['searchEndpoint'] = {};
+      return results;
+    }
+
+    // Mixed results mode — take up to 3 from each category
+    for (final entry in categoryMap.entries) {
+      final items = pipedResults[entry.key] as List? ?? [];
+      if (items.isNotEmpty) {
+        results[entry.value] = items.take(3).toList();
+      }
+    }
+
+    // Make sure Community playlists exists (can be empty)
+    if (!results.containsKey('Community playlists')) {
+      results['Community playlists'] = <dynamic>[];
+    }
+
+    results['searchEndpoint'] = {};
+
+    return results;
+  }
+
   Future<Map<String, dynamic>> getSearchContinuation(Map additionalParamsNext,
       {int limit = 10}) async {
     final data = additionalParamsNext['data'];
@@ -763,7 +831,7 @@ class MusicServices extends getx.GetxService {
     if (channelId.startsWith("MPLA")) {
       channelId = channelId.substring(4);
     }
-    final data = Map.from(_context);
+    final data = _deepCopyContext();
     data['context']['client']["hl"] = 'en';
     data['browseId'] = channelId;
     final response = (await _sendRequest("browse", data)).data;
@@ -811,7 +879,7 @@ class MusicServices extends getx.GetxService {
     final Map<String, dynamic> result = {
       "results": [],
     };
-    final data = Map.of(_context);
+    final data = _deepCopyContext();
     browseEndpoint.remove("content");
     if (browseEndpoint.isEmpty) return result;
     data.addAll(browseEndpoint);
@@ -916,7 +984,7 @@ class MusicServices extends getx.GetxService {
   }
 
   Future<String?> getSongYear(String songId) async {
-    final data = Map.from(_context);
+    final data = _deepCopyContext();
     data['browseId'] = "MPTC$songId";
     try {
       final response = (await _sendRequest('browse', data)).data;

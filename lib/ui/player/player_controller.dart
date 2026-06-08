@@ -290,7 +290,7 @@ class PlayerController extends GetxController
 
   Future<void> _restorePrevSession() async {
     final restrorePrevSessionEnabled =
-        Hive.box("AppPrefs").get("restrorePlaybackSession") ?? false;
+        Hive.box("AppPrefs").get("restorePlaybackSession") ?? false;
     if (restrorePrevSessionEnabled) {
       final prevSessionData = await Hive.openBox("prevSessionData");
       if (prevSessionData.keys.isNotEmpty) {
@@ -411,7 +411,7 @@ class PlayerController extends GetxController
   }
 
   Future<void> _addRadioContinuation(dynamic item) async {
-    final isSong = item.runtimeType.toString() == "MediaItem";
+    final isSong = item is MediaItem;
     final content = await _musicServices.getWatchPlaylist(
         videoId: isSong ? item.id : "",
         radio: true,
@@ -620,7 +620,7 @@ class PlayerController extends GetxController
       if (!showMessage) return;
       ScaffoldMessenger.of(Get.context!).showSnackBar(snackbar(
           Get.context!, "queueLoopNotDisMsg1".tr,
-          size: SanckBarSize.BIG, duration: const Duration(seconds: 2)));
+          size: SnackBarSize.BIG, duration: const Duration(seconds: 2)));
       return;
     }
 
@@ -628,7 +628,7 @@ class PlayerController extends GetxController
       if (!showMessage) return;
       ScaffoldMessenger.of(Get.context!).showSnackBar(snackbar(
           Get.context!, "queueLoopNotDisMsg2".tr,
-          size: SanckBarSize.BIG, duration: const Duration(seconds: 2)));
+          size: SnackBarSize.BIG, duration: const Duration(seconds: 2)));
       return;
     }
 
@@ -811,7 +811,7 @@ class PlayerController extends GetxController
   void notifyPlayError(String message) {
     ScaffoldMessenger.of(Get.context!).showSnackBar(snackbar(
         Get.context!, message == "networkError" ? message.tr : message,
-        size: SanckBarSize.MEDIUM));
+        size: SnackBarSize.MEDIUM));
   }
 
   @override

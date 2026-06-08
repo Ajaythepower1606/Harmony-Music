@@ -122,7 +122,7 @@ const menu_like_status = [
   'likeStatus'
 ];
 const List<dynamic> section_list_item = ['sectionListRenderer', 'contents', 0];
-const List<dynamic> thumnail_cropped = [
+const List<dynamic> thumbnail_cropped = [
   'thumbnail',
   'croppedSquareThumbnailRenderer',
   'thumbnail',
@@ -861,7 +861,7 @@ Map<String, dynamic> parseAlbumHeader(Map<String, dynamic> response) {
   Map<String, dynamic> album = {
     'title': nav(header, title_text),
     'type': nav(header, subtitle),
-    'thumbnails': nav(header, thumnail_cropped) ??
+    'thumbnails': nav(header, thumbnail_cropped) ??
         nav(header,
             ["thumbnail", "musicThumbnailRenderer", "thumbnail", "thumbnails"])
   };

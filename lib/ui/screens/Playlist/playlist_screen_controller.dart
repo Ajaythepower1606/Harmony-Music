@@ -303,7 +303,7 @@ class PlaylistScreenController extends PlaylistAlbumScreenControllerBase
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(snackbar(
             context, "permissionDenied".tr,
-            size: SanckBarSize.MEDIUM));
+            size: SnackBarSize.MEDIUM));
       }
       return;
     }
@@ -363,7 +363,7 @@ class PlaylistScreenController extends PlaylistAlbumScreenControllerBase
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(snackbar(
             context, "${"playlistExportedMsg".tr}: $locationMsg",
-            size: SanckBarSize.MEDIUM));
+            size: SnackBarSize.MEDIUM));
       }
     } catch (e) {
       // Close progress dialog if it's still open
@@ -386,7 +386,7 @@ class PlaylistScreenController extends PlaylistAlbumScreenControllerBase
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            snackbar(context, errorMsg, size: SanckBarSize.MEDIUM));
+            snackbar(context, errorMsg, size: SnackBarSize.MEDIUM));
       }
     } finally {
       isExporting.value = false;
@@ -399,7 +399,7 @@ class PlaylistScreenController extends PlaylistAlbumScreenControllerBase
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(snackbar(
             context, "permissionDenied".tr,
-            size: SanckBarSize.MEDIUM));
+            size: SnackBarSize.MEDIUM));
       }
       return;
     }
@@ -454,7 +454,7 @@ class PlaylistScreenController extends PlaylistAlbumScreenControllerBase
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(snackbar(
             context, "${"playlistExportedMsg".tr}: $locationMsg",
-            size: SanckBarSize.MEDIUM));
+            size: SnackBarSize.MEDIUM));
       }
     } catch (e) {
       // Close progress dialog if it's still open
@@ -477,7 +477,7 @@ class PlaylistScreenController extends PlaylistAlbumScreenControllerBase
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            snackbar(context, errorMsg, size: SanckBarSize.MEDIUM));
+            snackbar(context, errorMsg, size: SnackBarSize.MEDIUM));
       }
     } finally {
       isExporting.value = false;

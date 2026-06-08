@@ -87,7 +87,7 @@ class SongListTile extends StatelessWidget with RemoveSongFromPlaylistMixin {
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(snackbar(
                       context, "songEnqueueAlert".tr,
-                      size: SanckBarSize.MEDIUM));
+                      size: SnackBarSize.MEDIUM));
                 });
               },
               backgroundColor: Theme.of(context).colorScheme.secondary,
@@ -100,7 +100,7 @@ class SongListTile extends StatelessWidget with RemoveSongFromPlaylistMixin {
                 playerController.playNext(song);
                 ScaffoldMessenger.of(context).showSnackBar(snackbar(
                     context, "${"playnextMsg".tr} ${(song).title}",
-                    size: SanckBarSize.BIG));
+                    size: SnackBarSize.BIG));
               },
               backgroundColor: Theme.of(context).colorScheme.secondary,
               foregroundColor: Theme.of(context).textTheme.titleMedium!.color,

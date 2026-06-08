@@ -155,7 +155,7 @@ class Home extends StatelessWidget {
                                                           context,
                                                           "queueShufflingDeniedMsg"
                                                               .tr,
-                                                          size: SanckBarSize
+                                                          size: SnackBarSize
                                                               .BIG));
                                                   return;
                                                 }

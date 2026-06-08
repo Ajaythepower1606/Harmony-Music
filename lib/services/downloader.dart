@@ -160,7 +160,7 @@ class Downloader extends GetxService {
     //   printINFO("Network error! Check your network connection.");
     //   ScaffoldMessenger.of(Get.context!).showSnackBar(snackbar(
     //       Get.context!, playerResponse.statusMSG,
-    //       size: SanckBarSize.BIG,
+    //       size: SnackBarSize.BIG,
     //       duration: const Duration(seconds: 2),
     //       top: !GetPlatform.isDesktop));
     //   complete.complete();
@@ -173,7 +173,7 @@ class Downloader extends GetxService {
           playerResponse.statusMSG == "networkError"
               ? playerResponse.statusMSG.tr
               : playerResponse.statusMSG,
-          size: SanckBarSize.BIG,
+          size: SnackBarSize.BIG,
           duration: const Duration(seconds: 2),
           top: !GetPlatform.isDesktop));
       printINFO("Requested song is not downloadable. You may try again");
@@ -273,7 +273,7 @@ class Downloader extends GetxService {
       (error, stackTrace) {
         ScaffoldMessenger.of(Get.context!).showSnackBar(snackbar(
             Get.context!, "downloadError3".tr,
-            size: SanckBarSize.BIG,
+            size: SnackBarSize.BIG,
             duration: const Duration(seconds: 2),
             top: !GetPlatform.isDesktop));
         printINFO(

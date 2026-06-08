@@ -43,7 +43,7 @@ class ArtistScreen extends StatelessWidget {
                     if (radioId == null) {
                       ScaffoldMessenger.of(context).showSnackBar(snackbar(
                           context, "radioNotAvailable".tr,
-                          size: SanckBarSize.BIG));
+                          size: SnackBarSize.BIG));
                       return;
                     }
                     playerController.startRadio(null,
@@ -245,7 +245,7 @@ class AboutArtist extends StatelessWidget {
                                                           : "artistBookmarkRemoveAlert"
                                                               .tr
                                                       : "operationFailed".tr,
-                                                  size: SanckBarSize.MEDIUM));
+                                                  size: SnackBarSize.MEDIUM));
                                         }
                                       });
                                     },

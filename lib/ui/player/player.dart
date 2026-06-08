@@ -150,7 +150,7 @@ class Player extends StatelessWidget {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                         snackbar(context,
                                             "queueShufflingDeniedMsg".tr,
-                                            size: SanckBarSize.BIG));
+                                            size: SnackBarSize.BIG));
                                     return;
                                   }
                                   playerController.shuffleQueue();

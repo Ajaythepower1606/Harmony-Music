@@ -2,16 +2,16 @@
 
 import 'package:flutter/material.dart';
 
-enum SanckBarSize { BIG, MEDIUM, SMALL }
+enum SnackBarSize { BIG, MEDIUM, SMALL }
 
 SnackBar snackbar(BuildContext context, String text,
-    {SanckBarSize size = SanckBarSize.MEDIUM,
+    {SnackBarSize size = SnackBarSize.MEDIUM,
     Duration duration = const Duration(seconds: 1),
     bool top = false}) {
   final scrWidth = MediaQuery.of(context).size.width;
-  final hrMargin = size == SanckBarSize.BIG
+  final hrMargin = size == SnackBarSize.BIG
       ? (scrWidth - 300) / 2
-      : size == SanckBarSize.MEDIUM
+      : size == SnackBarSize.MEDIUM
           ? (scrWidth - 200) / 2
           : (scrWidth - 100) / 2;
   return SnackBar(

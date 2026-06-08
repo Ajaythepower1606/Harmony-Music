@@ -209,7 +209,7 @@ class PlaylistScreen extends StatelessWidget {
                                                                 .tr
                                                             : "operationFailed"
                                                                 .tr,
-                                                        size: SanckBarSize
+                                                        size: SnackBarSize
                                                             .MEDIUM));
                                               });
                                             },
@@ -297,7 +297,7 @@ class PlaylistScreen extends StatelessWidget {
                                                                           .tr
                                                                   : "operationFailed"
                                                                       .tr,
-                                                              size: SanckBarSize
+                                                              size: SnackBarSize
                                                                   .MEDIUM));
                                                     });
                                                   },
@@ -343,7 +343,7 @@ class PlaylistScreen extends StatelessWidget {
                                                         .showSnackBar(snackbar(
                                                             context,
                                                             "songEnqueueAlert".tr,
-                                                            size: SanckBarSize
+                                                            size: SnackBarSize
                                                                 .MEDIUM));
                                                   }
                                                 });
@@ -488,7 +488,7 @@ class PlaylistScreen extends StatelessWidget {
                                                           Get.context!,
                                                           "playlistBlacklistAlert"
                                                               .tr,
-                                                          size: SanckBarSize
+                                                          size: SnackBarSize
                                                               .MEDIUM));
                                                 }),
                                           if (playlistController

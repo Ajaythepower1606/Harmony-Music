@@ -70,7 +70,7 @@ mixin ProcessLink {
       } else if (uri.pathSegments[0] == "shorts") {
         ScaffoldMessenger.of(Get.context!).showSnackBar(snackbar(
             Get.context!, "notaSongVideo".tr,
-            size: SanckBarSize.MEDIUM));
+            size: SnackBarSize.MEDIUM));
       } else if (uri.pathSegments[0] == "watch") {
         final songId = uri.queryParameters['v'];
         await playSong(songId!);
@@ -85,7 +85,7 @@ mixin ProcessLink {
     } else {
       ScaffoldMessenger.of(Get.context!).showSnackBar(snackbar(
           Get.context!, "notaValidLink".tr,
-          size: SanckBarSize.MEDIUM));
+          size: SnackBarSize.MEDIUM));
     }
   }
 
@@ -120,7 +120,7 @@ mixin ProcessLink {
     } else {
       ScaffoldMessenger.of(Get.context!).showSnackBar(snackbar(
           Get.context!, "notaSongVideo".tr,
-          size: SanckBarSize.MEDIUM));
+          size: SnackBarSize.MEDIUM));
     }
   }
 }

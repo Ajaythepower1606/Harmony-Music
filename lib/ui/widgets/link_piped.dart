@@ -172,7 +172,7 @@ class PipedLinkedController extends GetxController {
         Get.find<SettingsScreenController>().isLinkedWithPiped.value = true;
         Navigator.of(Get.context!).pop();
         ScaffoldMessenger.of(Get.context!).showSnackBar(
-            snackbar(Get.context!, "linkAlert".tr, size: SanckBarSize.MEDIUM));
+            snackbar(Get.context!, "linkAlert".tr, size: SnackBarSize.MEDIUM));
         Get.find<LibraryPlaylistsController>().syncPipedPlaylist();
       } else {
         errorText.value = res.errorMessage ?? "errorOccuredAlert".tr;

@@ -118,7 +118,7 @@ class SongInfoBottomSheet extends StatelessWidget {
                       playerController.playNext(song);
                       ScaffoldMessenger.of(context).showSnackBar(snackbar(
                           context, "${"playnextMsg".tr} ${song.title}",
-                          size: SanckBarSize.BIG));
+                          size: SnackBarSize.BIG));
                     },
                   ),
             ListTile(
@@ -144,7 +144,7 @@ class SongInfoBottomSheet extends StatelessWidget {
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(snackbar(
                             context, "songEnqueueAlert".tr,
-                            size: SanckBarSize.MEDIUM));
+                            size: SnackBarSize.MEDIUM));
                       });
                       Navigator.of(context).pop();
                     },
@@ -186,7 +186,7 @@ class SongInfoBottomSheet extends StatelessWidget {
                           .whenComplete(() => ScaffoldMessenger.of(Get.context!)
                               .showSnackBar(snackbar(Get.context!,
                                   "Removed from ${playlist!.title}",
-                                  size: SanckBarSize.MEDIUM)));
+                                  size: SnackBarSize.MEDIUM)));
                     },
                   )
                 : const SizedBox.shrink(),
@@ -200,12 +200,12 @@ class SongInfoBottomSheet extends StatelessWidget {
                       if (playerController.currentSong.value!.id == song.id) {
                         ScaffoldMessenger.of(context).showSnackBar(snackbar(
                             context, "songRemovedfromQueueCurrSong".tr,
-                            size: SanckBarSize.BIG));
+                            size: SnackBarSize.BIG));
                       } else {
                         playerController.removeFromQueue(song);
                         ScaffoldMessenger.of(context).showSnackBar(snackbar(
                             context, "songRemovedfromQueue".tr,
-                            size: SanckBarSize.MEDIUM));
+                            size: SnackBarSize.MEDIUM));
                       }
                     })
                 : const SizedBox.shrink(),
@@ -237,7 +237,7 @@ class SongInfoBottomSheet extends StatelessWidget {
                               ScaffoldMessenger.of(context).showSnackBar(
                                   snackbar(
                                       context, "deleteDownloadedDataAlert".tr,
-                                      size: SanckBarSize.BIG));
+                                      size: SnackBarSize.BIG));
                             }
                           });
                         });

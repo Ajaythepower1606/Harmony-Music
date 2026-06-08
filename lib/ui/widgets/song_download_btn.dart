@@ -77,7 +77,7 @@ class SongDownloadButton extends StatelessWidget {
                             Navigator.of(context).pop();
                             ScaffoldMessenger.of(context).showSnackBar(snackbar(
                                 context, "songAlreadyOfflineAlert".tr,
-                                size: SanckBarSize.BIG));
+                                size: SnackBarSize.BIG));
                           } else {
                             downloader.download(song);
                           }

@@ -86,7 +86,7 @@ class SleepTimerBottomSheet extends StatelessWidget {
                           Navigator.of(context).pop();
                           ScaffoldMessenger.of(context).showSnackBar(snackbar(
                               context, "cancelTimerAlert".tr,
-                              size: SanckBarSize.BIG));
+                              size: SnackBarSize.BIG));
                         },
                         style: OutlinedButton.styleFrom(
                           foregroundColor:
@@ -118,7 +118,7 @@ class SleepTimerBottomSheet extends StatelessWidget {
                 });
                 ScaffoldMessenger.of(context).showSnackBar(snackbar(
                     context, "sleepTimeSetAlert".tr,
-                    size: SanckBarSize.BIG));
+                    size: SnackBarSize.BIG));
               },
               leading: Padding(
                 padding: const EdgeInsets.only(left: 10.0),

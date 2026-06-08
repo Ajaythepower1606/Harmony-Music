@@ -200,12 +200,24 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
         : GetPlatform.isLinux
             ? 700
             : 0;
-    _player.positionStream.listen((value) async {
-      if (_player.duration != null && _player.duration?.inSeconds != 0) {
-        if (value.inMilliseconds >=
-            (_player.duration!.inMilliseconds - playerDurationOffset)) {
-          await _triggerNext();
-        }
+    // Debounce: only check when within 2 seconds of the end, not every 200ms
+    bool _withinEndWindow(Duration position, Duration duration) {
+      return position.inMilliseconds >=
+          (duration.inMilliseconds - playerDurationOffset);
+    }
+
+    _player.positionStream
+        .where((value) =>
+            _player.duration != null &&
+            _player.duration!.inSeconds != 0 &&
+            _withinEndWindow(value, _player.duration!))
+        .debounceTime(const Duration(milliseconds: 300))
+        .listen((value) async {
+      // Double-check we're still near the end after debounce
+      if (_player.duration != null &&
+          _player.duration!.inSeconds != 0 &&
+          _withinEndWindow(value, _player.duration!)) {
+        await _triggerNext();
       }
     });
   }
@@ -844,7 +856,7 @@ class MyAudioHandler extends BaseAudioHandler with GetxServiceMixin {
       HMStreamingData? streamInfo;
       if (songsUrlCacheBox.containsKey(songId) && !generateNewUrl) {
         final streamInfoJson = songsUrlCacheBox.get(songId);
-        if (streamInfoJson.runtimeType.toString().contains("Map") &&
+        if (streamInfoJson is Map &&
             !isExpired(url: (streamInfoJson['lowQualityAudio']['url']))) {
           printINFO("Got cached Url ($songId)");
           streamInfo = HMStreamingData.fromJson(streamInfoJson);

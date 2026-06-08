@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:harmonymusic/services/permission_service.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -47,23 +48,33 @@ class SettingsScreenController extends GetxController {
   final keepScreenAwake = false.obs;
   final restorePlaybackSession = false.obs;
   final cacheHomeScreenData = true.obs;
-  final currentVersion = "V1.12.2";
+  final currentVersion = Rx<String?>(null);
 
   @override
   void onInit() {
     _setInitValue();
+    _loadAppVersion();
     if (updateCheckFlag) _checkNewVersion();
     _createInAppSongDownDir();
     super.onInit();
   }
 
-  get currentVision => currentVersion;
+  Future<void> _loadAppVersion() async {
+    try {
+      final packageInfo = await PackageInfo.fromPlatform();
+      currentVersion.value = 'V${packageInfo.version}';
+    } catch (_) {
+      currentVersion.value = 'V1.12.2'; // fallback
+    }
+  }
+
+  get currentVision => currentVersion.value ?? 'V1.12.2';
   get isCurrentPathsupportDownDir =>
       "$_supportDir/Music" == downloadLocationPath.toString();
   String get supportDirPath => _supportDir;
 
   _checkNewVersion() {
-    newVersionCheck(currentVersion)
+    newVersionCheck(currentVersion.value ?? 'V1.12.2')
         .then((value) => isNewVersionAvailable.value = value);
   }
 
@@ -97,8 +108,13 @@ class SettingsScreenController extends GetxController {
         ? false
         : (setBox.get("loudnessNormalizationEnabled") ?? false);
     autoOpenPlayer.value = (setBox.get("autoOpenPlayer") ?? true);
+    // Migration: read old typo key, write to corrected key
+    final oldRestoreValue = setBox.get("restrorePlaybackSession");
+    if (oldRestoreValue != null && !setBox.containsKey("restorePlaybackSession")) {
+      setBox.put("restorePlaybackSession", oldRestoreValue);
+    }
     restorePlaybackSession.value =
-        setBox.get("restrorePlaybackSession") ?? false;
+        setBox.get("restorePlaybackSession") ?? oldRestoreValue ?? false;
     cacheHomeScreenData.value = setBox.get("cacheHomeScreenData") ?? true;
     streamingQuality.value =
         AudioQuality.values[setBox.get('streamingQuality')];
@@ -269,7 +285,7 @@ class SettingsScreenController extends GetxController {
   }
 
   void toggleRestorePlaybackSession(bool val) {
-    setBox.put("restrorePlaybackSession", val);
+    setBox.put("restorePlaybackSession", val);
     restorePlaybackSession.value = val;
   }
 
@@ -334,7 +350,7 @@ class SettingsScreenController extends GetxController {
     final box = await Hive.openBox('blacklistedPlaylist');
     box.clear();
     ScaffoldMessenger.of(Get.context!).showSnackBar(
-        snackbar(Get.context!, "unlinkAlert".tr, size: SanckBarSize.MEDIUM));
+        snackbar(Get.context!, "unlinkAlert".tr, size: SnackBarSize.MEDIUM));
     box.close();
   }
 

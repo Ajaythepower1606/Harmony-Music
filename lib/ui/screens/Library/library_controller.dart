@@ -559,7 +559,7 @@ class LibraryPlaylistsController extends GetxController
           snackbar(
             context,
             "${"playlistImportedMsg".tr}: ${newPlaylist.title}",
-            size: SanckBarSize.MEDIUM,
+            size: SnackBarSize.MEDIUM,
           ),
         );
       }
@@ -584,7 +584,7 @@ class LibraryPlaylistsController extends GetxController
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            snackbar(context, errorMsg, size: SanckBarSize.MEDIUM));
+            snackbar(context, errorMsg, size: SnackBarSize.MEDIUM));
       }
     } finally {
       isImporting.value = false;

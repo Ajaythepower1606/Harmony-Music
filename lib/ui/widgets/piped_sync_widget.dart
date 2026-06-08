@@ -33,11 +33,11 @@ class PipedSyncWidget extends StatelessWidget {
                 librplstCntrller.controller.reset();
                 ScaffoldMessenger.of(Get.context!).showSnackBar(snackbar(
                     Get.context!, "pipedplstSyncAlert".tr,
-                    size: SanckBarSize.MEDIUM));
+                    size: SnackBarSize.MEDIUM));
               } catch (e) {
                 ScaffoldMessenger.of(Get.context!).showSnackBar(snackbar(
                     Get.context!, "errorOccuredAlert".tr,
-                    size: SanckBarSize.BIG));
+                    size: SnackBarSize.BIG));
                 printERROR(e);
               }
             }),
